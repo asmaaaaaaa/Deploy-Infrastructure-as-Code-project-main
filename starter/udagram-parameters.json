@@ -1,0 +1,14 @@
+[
+  {
+    "ParameterKey": "ProjectName",
+    "ParameterValue": "DummyApplicationProject"
+  },
+  {
+    "ParameterKey": "AsgDesiredCapacity",
+    "ParameterValue": "4"
+  },
+  {
+    "ParameterKey": "KeyPairName",
+    "ParameterValue": "mysshkeypair"
+  }
+]

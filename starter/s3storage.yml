@@ -1,0 +1,82 @@
+Parameters:
+
+  BucketName:
+    Type: String
+    Description: Tag name for the static bucket
+
+Resources:
+
+  S3Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName
+      AccessControl: Private
+      VersioningConfiguration:
+        Status: Enabled
+      WebsiteConfiguration:
+        IndexDocument: index.html
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        IgnorePublicAcls: false
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+
+
+  # Allow public read for s3
+  S3BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref S3Bucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: PublicReadGetObject
+            Effect: Allow
+            Principal: '*'
+            Action: s3:GetObject
+            Resource: !Sub arn:aws:s3:::${S3Bucket}/*
+
+  WebServerInstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "web-servers-instance-role"
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: 'Allow'
+          Principal:
+            Service:
+            - 'ec2.amazonaws.com'
+          Action:
+          - 'sts:AssumeRole'
+      Policies:
+        - PolicyName: s3
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+            - Effect: Allow
+              Action:
+              - 's3:PutObject*'
+              - 's3:GetObject*'
+              - 's3:ListBucket'
+              Resource:
+                - !GetAtt S3Bucket.Arn          # Permission for the bucket itself
+                - !Sub "arn:aws:s3:::${S3Bucket}/*"      # Permission for the files inside the bucket
+
+  WebServerInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Path: '/'
+      Roles:
+       - !Ref WebServerInstanceRole
+
+Outputs:
+  S3BucketName:
+    Value: !Ref S3Bucket
+    Export:
+      Name: UdagramS3BucketName 
+
+  InstanceProfile:
+    Value: !Ref WebServerInstanceProfile
+    Export:
+      Name: UdagramInstanceProfile
